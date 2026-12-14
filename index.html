@@ -327,25 +327,11 @@ body.sheet-lock{overflow:hidden}
 </style>
 <script id="extra-js">
 (function(){
-  var GOV=[["القاهرة","Cairo"],["الجيزة","Giza"],["الإسكندرية","Alexandria"],["الدقهلية","Dakahlia"],["البحر الأحمر","Red Sea"],["البحيرة","Beheira"],["الفيوم","Fayoum"],["الغربية","Gharbia"],["الإسماعيلية","Ismailia"],["المنوفية","Monufia"],["المنيا","Minya"],["القليوبية","Qalyubia"],["الوادي الجديد","New Valley"],["السويس","Suez"],["أسوان","Aswan"],["أسيوط","Asyut"],["بني سويف","Beni Suef"],["بورسعيد","Port Said"],["دمياط","Damietta"],["الشرقية","Sharqia"],["جنوب سيناء","South Sinai"],["كفر الشيخ","Kafr El Sheikh"],["مطروح","Matrouh"],["الأقصر","Luxor"],["قنا","Qena"],["شمال سيناء","North Sinai"],["سوهاج","Sohag"]];
   function isEn(){ return (document.documentElement.lang||"ar")==="en"; }
-  function label(txt){ return isEn()? txt[1] : txt[0]; }
-  function fill(sel){
-    var keep=sel.value;
-    sel.innerHTML="";
-    var e=document.createElement("option"); e.value=""; sel.appendChild(e);
-    for(var i=0;i<GOV.length;i++){
-      var o=document.createElement("option");
-      o.value=GOV[i][0]; o.textContent=isEn()?GOV[i][1]:GOV[i][0];
-      sel.appendChild(o);
-    }
-    sel.value=keep;
-  }
   function sync(){
-    var l1=document.getElementById("l-gov"), l2=document.getElementById("l-job"), sel=document.getElementById("f-gov");
-    if(l1) l1.textContent=label(["المحافظة","Governorate"]);
-    if(l2) l2.textContent=label(["مهنة ولي الأمر","Parent's job"]);
-    if(sel) fill(sel);
+    var l1=document.getElementById("l-gov"), l2=document.getElementById("l-job");
+    if(l1) l1.textContent=isEn()?"Governorate":"المحافظة";
+    if(l2) l2.textContent=isEn()?"Parent's job":"مهنة ولي الأمر";
   }
   function build(){
     var prog=document.getElementById("f-program");
@@ -353,17 +339,14 @@ body.sheet-lock{overflow:hidden}
     var progField=prog.closest(".field");
     if(!progField||!progField.parentNode) return;
     var row=document.createElement("div"); row.className="frow";
-
     var f1=document.createElement("div"); f1.className="field";
     var l1=document.createElement("label"); l1.id="l-gov"; l1.setAttribute("for","f-gov");
-    var s1=document.createElement("select"); s1.id="f-gov";
-    f1.appendChild(l1); f1.appendChild(s1);
-
+    var i1=document.createElement("input"); i1.type="text"; i1.id="f-gov";
+    f1.appendChild(l1); f1.appendChild(i1);
     var f2=document.createElement("div"); f2.className="field";
     var l2=document.createElement("label"); l2.id="l-job"; l2.setAttribute("for","f-job");
     var i2=document.createElement("input"); i2.type="text"; i2.id="f-job";
     f2.appendChild(l2); f2.appendChild(i2);
-
     row.appendChild(f1); row.appendChild(f2);
     progField.parentNode.insertBefore(row,progField);
     sync();
@@ -371,7 +354,7 @@ body.sheet-lock{overflow:hidden}
   function start(){
     build();
     new MutationObserver(function(){ sync(); }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
-    setInterval(function(){ build(); },1000);
+    setInterval(build,1000);
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
   setTimeout(build,500); setTimeout(build,1500); setTimeout(build,3000);
