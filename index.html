@@ -120,6 +120,28 @@ That puts the child in a real challenge that pushes them to learn better, develo
 .more-cta{display:block;width:-moz-fit-content;width:fit-content;margin:15px auto 0;font-weight:800;font-size:13px;line-height:1.5;color:var(--orange-2);text-decoration:none;border-bottom:1px dashed #ffc9a3;padding-bottom:2px}
 @media (min-width:560px){.more-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
+<style id="brand-css">
+.hdr .mark,.hdr .word,.hdr .brand-tag{display:none!important}
+.hdr .brand{grid-template-columns:auto!important}
+.hdr .brand img.brand-lockup{display:block;width:auto;height:72px}
+</style>
+<script id="brand-js">
+(function(){
+  function put(){
+    var b=document.querySelector('.hdr .brand');
+    if(!b||b.querySelector('.brand-lockup')) return;
+    var i=document.createElement('img');
+    i.className='brand-lockup';
+    i.src='photos/logo-lockup.png';
+    i.alt='STEMers';
+    i.width=280; i.height=288;
+    b.appendChild(i);
+  }
+  put();
+  document.addEventListener('DOMContentLoaded',put);
+  setTimeout(put,300); setTimeout(put,1200); setTimeout(put,2500);
+})();
+</script>
   </head>
   <body>
     <!-- ============================================================
