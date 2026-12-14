@@ -324,6 +324,8 @@ body.sheet-lock{overflow:hidden}
 <style id="extra-css">
 .extra-frow{margin-block:0}
 .sheet-x{z-index:10001!important}
+.mshot{position:relative}
+.mshot .review-mark{position:absolute!important;top:8px!important;right:8px!important;left:auto!important;bottom:auto!important;width:40px!important;height:auto!important;max-width:none!important;pointer-events:none;z-index:3}
 </style>
 <script id="extra-js">
 (function(){
@@ -356,10 +358,22 @@ body.sheet-lock{overflow:hidden}
     progField.parentNode.insertBefore(row,progField);
     sync();
   }
+  function stamp(){
+    var shots=document.querySelectorAll('.mshot');
+    for(var i=0;i<shots.length;i++){
+      var el=shots[i];
+      if(el.querySelector('.review-mark')) continue;
+      var m=document.createElement("img");
+      m.className="review-mark"; m.src="photos/logo-lockup.png"; m.alt="";
+      m.width=280; m.height=288;
+      el.appendChild(m);
+    }
+  }
   function start(){
     build();
+    stamp();
     new MutationObserver(function(){ sync(); }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
-    setInterval(build,1000);
+    setInterval(function(){ build(); stamp(); },1000);
   }
   document.addEventListener("submit",function(e){
     var f=document.getElementById("f-gov");
