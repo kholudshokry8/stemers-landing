@@ -158,5 +158,135 @@ That puts the child in a real challenge that pushes them to learn better, develo
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setTimeout(init,0)})}else{setTimeout(init,0)}
 })();
 </script>
+
+<style id="sheet-css">
+.form-card.sheet-open{position:fixed;inset:0;z-index:9999;width:100%;height:100%;max-height:none;margin:0;border-radius:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:56px 16px 44px;box-shadow:none;background:#fff}
+.form-card.sheet-open input,.form-card.sheet-open select,.form-card.sheet-open textarea{font-size:16px}
+.sheet-x{position:fixed;top:8px;left:8px;width:40px;height:40px;border:0;border-radius:50%;background:#f6efe8;color:#181310;display:none;align-items:center;justify-content:center;z-index:10000;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sheet-x.on{display:flex}
+.sheet-x svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round}
+body.sheet-lock{overflow:hidden}
+.more-grid li{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.more-grid li:active{background:#fff7ef}
+</style>
+<script id="sheet-js">
+(function(){
+  var card=null,parent=null,next=null,isOpen=false,savedY=0,xbtn=null,spacer=null;
+  var vv=(window.visualViewport||null);
+  function fit(){
+    if(!isOpen||!card||!vv) return;
+    card.style.height=vv.height+'px';
+    card.style.top=vv.offsetTop+'px';
+    card.style.left=vv.offsetLeft+'px';
+    card.style.width=vv.width+'px';
+  }
+  function buildX(){
+    xbtn=document.createElement('button');
+    xbtn.type='button'; xbtn.className='sheet-x'; xbtn.setAttribute('aria-label','اقفل');
+    xbtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    document.body.appendChild(xbtn);
+  }
+  function setCourse(name){
+    if(!card) return;
+    var sel=card.querySelector('#f-program'); if(!sel) return;
+    var want='';
+    if(name){
+      for(var i=0;i<sel.options.length;i++){
+        if(sel.options[i].value===name){ want=name; break; }
+      }
+    }
+    if(sel.value!==want){ sel.value=want; sel.dispatchEvent(new Event('change',{bubbles:true})); }
+  }
+  function openSheet(course){
+    card=document.querySelector('.form-card');
+    if(!card||isOpen) return;
+    var reset=card.querySelector('.success .btn'); if(reset) reset.click();
+    parent=card.parentNode; next=card.nextSibling;
+    spacer=document.createElement('div');
+    spacer.setAttribute('aria-hidden','true');
+    spacer.style.height=card.offsetHeight+'px';
+    if(parent) parent.insertBefore(spacer,card);
+    savedY=window.pageYOffset||document.documentElement.scrollTop||0;
+    document.body.style.position='fixed';
+    document.body.style.top=(-savedY)+'px';
+    document.body.style.left='0';
+    document.body.style.width='100%';
+    document.body.classList.add('sheet-lock');
+    document.body.appendChild(card);
+    card.classList.add('sheet-open');
+    card.setAttribute('role','dialog');
+    card.setAttribute('aria-modal','true');
+    isOpen=true;
+    fit();
+    if(!xbtn) buildX();
+    xbtn.classList.add('on');
+    card.scrollTop=0;
+    setCourse(course);
+    setTimeout(function(){
+      var f=card.querySelector('#f-parent');
+      if(f){ try{f.focus({preventScroll:true})}catch(e){f.focus()} }
+    },160);
+  }
+  function closeSheet(){
+    if(!isOpen||!card) return;
+    card.classList.remove('sheet-open');
+    card.removeAttribute('role'); card.removeAttribute('aria-modal');
+    card.style.height=''; card.style.top=''; card.style.left=''; card.style.width='';
+    if(xbtn) xbtn.classList.remove('on');
+    var back=parent||document.querySelector('.lead-in');
+    try{
+      if(next&&next.parentNode===back){ back.insertBefore(card,next); }
+      else { back.appendChild(card); }
+    }catch(e){ try{ back.appendChild(card) }catch(e2){} }
+    if(spacer&&spacer.parentNode){ spacer.parentNode.removeChild(spacer); }
+    spacer=null;
+    document.body.classList.remove('sheet-lock');
+    document.body.style.position=''; document.body.style.top=''; document.body.style.left=''; document.body.style.width='';
+    try{ window.scrollTo({top:savedY,left:0,behavior:'instant'}) }catch(e){ window.scrollTo(0,savedY) }
+    isOpen=false;
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target; if(!t||!t.closest) return;
+    if(xbtn&&(t===xbtn||xbtn.contains(t))){ e.preventDefault(); closeSheet(); return; }
+    var tile=t.closest('.more-grid li');
+    if(tile){
+      e.preventDefault();
+      var n=tile.querySelector('.more-name');
+      openSheet(n?n.textContent.trim():'');
+      return;
+    }
+    var a=t.closest('a[href="#lead"]');
+    if(a){ e.preventDefault(); openSheet(a.getAttribute('data-course')||''); }
+  },true);
+  document.addEventListener('keydown',function(e){
+    if(!isOpen) return;
+    if(e.key==='Escape'){ closeSheet(); return; }
+    if((e.key==='Enter'||e.key===' ')){
+      var t=e.target;
+      if(t&&t.classList&&t.classList.contains('more-name')===false&&t.tagName==='LI'&&t.closest('.more-grid')){ e.preventDefault(); openSheet(''); }
+    }
+  });
+  document.addEventListener('keydown',function(e){
+    var t=e.target;
+    if(!t||t.tagName!=='LI'||!t.closest||!t.closest('.more-grid')) return;
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); var n=t.querySelector('.more-name'); openSheet(n?n.textContent.trim():''); }
+  });
+  document.addEventListener('focusin',function(e){
+    if(!isOpen||!card||!card.contains(e.target)) return;
+    var el=e.target;
+    setTimeout(function(){ try{ el.scrollIntoView({block:'center',behavior:'smooth'}) }catch(err){ try{el.scrollIntoView()}catch(e2){} } },280);
+  });
+  function tagTiles(){
+    var lis=document.querySelectorAll('.more-grid li');
+    for(var i=0;i<lis.length;i++){
+      if(!lis[i].hasAttribute('tabindex')){ lis[i].tabIndex=0; lis[i].setAttribute('role','button'); }
+    }
+  }
+  if(vv){ vv.addEventListener('resize',fit); vv.addEventListener('scroll',fit); }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',function(){ setTimeout(tagTiles,60) }) } else { setTimeout(tagTiles,60) }
+  var mo=new MutationObserver(tagTiles);
+  mo.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
