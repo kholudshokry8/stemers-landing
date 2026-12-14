@@ -330,8 +330,12 @@ body.sheet-lock{overflow:hidden}
   function isEn(){ return (document.documentElement.lang||"ar")==="en"; }
   function sync(){
     var l1=document.getElementById("l-gov"), l2=document.getElementById("l-job");
-    if(l1) l1.textContent=isEn()?"Governorate":"المحافظة";
+    if(l1) l1.innerHTML=(isEn()?"Governorate":"المحافظة")+' <span class="req">*</span>';
     if(l2) l2.textContent=isEn()?"Parent's job":"مهنة ولي الأمر";
+  }
+  function markBad(on){
+    var f=document.getElementById("f-gov"); if(!f) return;
+    var field=f.closest(".field"); if(field) field.classList.toggle("bad",!!on);
   }
   function build(){
     var prog=document.getElementById("f-program");
@@ -342,6 +346,7 @@ body.sheet-lock{overflow:hidden}
     var f1=document.createElement("div"); f1.className="field";
     var l1=document.createElement("label"); l1.id="l-gov"; l1.setAttribute("for","f-gov");
     var i1=document.createElement("input"); i1.type="text"; i1.id="f-gov";
+    i1.addEventListener("input",function(){ if((i1.value||"").trim()) markBad(false); });
     f1.appendChild(l1); f1.appendChild(i1);
     var f2=document.createElement("div"); f2.className="field";
     var l2=document.createElement("label"); l2.id="l-job"; l2.setAttribute("for","f-job");
@@ -356,6 +361,15 @@ body.sheet-lock{overflow:hidden}
     new MutationObserver(function(){ sync(); }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
     setInterval(build,1000);
   }
+  document.addEventListener("submit",function(e){
+    var f=document.getElementById("f-gov");
+    if(!f) return;
+    if(!(f.value||"").trim()){
+      e.preventDefault(); e.stopPropagation();
+      markBad(true);
+      try{ f.focus({preventScroll:false}); }catch(err){ f.focus(); }
+    }
+  },true);
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
   setTimeout(build,500); setTimeout(build,1500); setTimeout(build,3000);
 })();
