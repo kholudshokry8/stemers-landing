@@ -388,5 +388,38 @@ body.sheet-lock{overflow:hidden}
   setTimeout(build,500); setTimeout(build,1500); setTimeout(build,3000);
 })();
 </script>
+
+<style id="logo-wm-css">
+/* Brand always on the physical left of the header, in both AR (rtl) and EN (ltr) */
+.hdr .hdr-in{justify-content:space-between!important}
+[dir=rtl] .hdr .hdr-in{flex-direction:row-reverse!important}
+[dir=ltr] .hdr .hdr-in{flex-direction:row!important}
+.hdr .hdr-in>.brand{margin-inline-start:0!important;margin-inline-end:0!important}
+.hdr .hdr-in>.hdr-tools{margin-inline-start:0!important}
+/* Same rule for the footer lockup */
+[dir=rtl] .ftr .ftr-brand{justify-content:flex-end!important}
+[dir=ltr] .ftr .ftr-brand{justify-content:flex-start!important}
+/* Review images: the STEMers lockup sits over the photo as a watermark, not as a corner badge */
+.strip-sec .mshot .review-mark{position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:34%!important;height:auto!important;max-width:none!important;opacity:.2!important;mix-blend-mode:multiply;pointer-events:none;z-index:3}
+.lb .lb-wm{position:fixed;transform:translate(-50%,-50%);height:auto;max-width:none;opacity:.22;mix-blend-mode:multiply;pointer-events:none;z-index:2}
+</style>
+<script id="logo-wm-js">
+(function(){
+  var SRC="photos/logo-lockup.png";
+  function place(){
+    var lb=document.querySelector(".lb"); if(!lb) return;
+    var img=lb.querySelector("img"); if(!img||!img.naturalWidth) return;
+    var r=img.getBoundingClientRect(); if(!r.width) return;
+    var m=lb.querySelector(".lb-wm");
+    if(!m){ m=document.createElement("img"); m.className="lb-wm"; m.src=SRC; m.alt=""; lb.appendChild(m); }
+    var s=Math.min(r.width/img.naturalWidth, r.height/img.naturalHeight);
+    m.style.width=(img.naturalWidth*s*0.42)+"px";
+    m.style.left=(r.left+r.width/2)+"px";
+    m.style.top=(r.top+r.height/2)+"px";
+  }
+  setInterval(place,400);
+  window.addEventListener("resize",place);
+})();
+</script>
 </body>
 </html>
